@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Nahttyp is required' }, { status: 400 });
     }
 
-    const response = await fetch('http://n8n.inventuredev.de/webhook/welding', {
+    const response = await fetch('https://n8n.inventuredev.de/webhook/welding', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -26,7 +26,8 @@ export async function POST(req: NextRequest) {
 
     // Return the actual data as an object
     return NextResponse.json({ success: true, data });
-  } catch (error) {
-    return NextResponse.json({ error: 'Server error', details: error }, { status: 500 });
+  } catch (error: any) {
+    console.error('Server error', error);
+    return NextResponse.json({ error: 'Server error', details: error.message }, { status: 500 });
   }
 }
