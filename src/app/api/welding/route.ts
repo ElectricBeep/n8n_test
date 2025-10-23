@@ -9,22 +9,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Nahttyp is required' }, { status: 400 });
     }
 
-    const response = await fetch('https://n8n.inventuredev.de/webhook/welding', {
+    const WEBHOOK_URL = process.env.N8N_WEBHOOK_URL; // set in Vercel env
+    if (!WEBHOOK_URL) throw new Error('Webhook URL not set');
+
+    const response = await fetch(WEBHOOK_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ Nahttyp }),
     });
 
-    // Parse the JSON from the webhook response
-    const data = await response.json();
-
-    if (!response.ok) {
-      return NextResponse.json({ error: 'Failed to send to webhook', details: data }, { status: response.status });
+    let data;
+    try {
+      data = await response.json();
+    } catch (e) {
+      data = await response.text(); // fallback if response isn’t JSON
     }
 
-    // Return the actual data as an object
+    if (!response.ok) {
+      return NextResponse.json({ error: 'Webhook failed', details: data }, { status: response.status });
+    }
+
     return NextResponse.json({ success: true, data });
   } catch (error: any) {
     console.error('Server error', error);
